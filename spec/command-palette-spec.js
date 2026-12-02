@@ -114,6 +114,61 @@ describe("command-palette", () => {
       }
     });
 
+    it("shows F11 only for its editor override while leaving the workspace command runnable", async () => {
+      const fullscreenCommand = "command-palette-spec:fullscreen";
+      const expandCommand = "command-palette-spec:expand";
+      const runFullscreen = jasmine.createSpy("runFullscreen");
+      commandDisposables.push(
+        lumine.commands.add("lumine-workspace", fullscreenCommand, (event) =>
+          runFullscreen(event.target),
+        ),
+        lumine.commands.add("lumine-text-editor:not([mini])", expandCommand, () => {}),
+        lumine.keymaps.add("command-palette-spec-default", {
+          "lumine-workspace": { f11: fullscreenCommand },
+        }),
+      );
+      const override = lumine.keymaps.add("command-palette-spec-override", {
+        "lumine-text-editor:not([mini])": { f11: expandCommand },
+      });
+      commandDisposables.push(override);
+
+      const editor = await lumine.workspace.open();
+      editor.element.focus();
+      const focusedElement = document.activeElement;
+      expect(editor.element.contains(focusedElement)).toBe(true);
+      const selectList = await openPalette();
+      await selectList.setQuery("command palette spec");
+
+      expect(palette.activeElement).toBe(focusedElement);
+      expect(selectList.getQueryEditor().element.contains(document.activeElement)).toBe(true);
+      const fullscreen = selectList.getItems().find((item) => item.name === fullscreenCommand);
+      const expand = selectList.getItems().find((item) => item.name === expandCommand);
+      expect(fullscreen.enabled).toBe(true);
+      expect(fullscreen.keystrokes).toEqual([]);
+      expect(expand.keystrokes).toEqual(["f11"]);
+      const shortcutLabels = (command) =>
+        Array.from(
+          selectList
+            .getElement()
+            .querySelectorAll(`li[data-event-name='${command}'] kbd.key-binding`),
+          (kbd) => kbd.textContent,
+        );
+      expect(shortcutLabels(fullscreenCommand)).toEqual([]);
+      expect(shortcutLabels(expandCommand)).toEqual(["F11"]);
+
+      await selectList.selectItemById(fullscreenCommand);
+      await selectList.confirmSelection();
+      expect(runFullscreen).toHaveBeenCalledOnceWith(focusedElement);
+      expect(palette.selectListHost.isVisible()).toBe(false);
+
+      override.dispose();
+      editor.element.focus();
+      await openPalette();
+      await selectList.setQuery("command palette spec");
+      expect(shortcutLabels(fullscreenCommand)).toEqual(["F11"]);
+      expect(shortcutLabels(expandCommand)).toEqual([]);
+    });
+
     it("opens on the command names alone, descriptions withheld", async () => {
       await openPalette();
       const item = palette.selectList
