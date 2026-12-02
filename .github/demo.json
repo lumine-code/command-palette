@@ -2,7 +2,7 @@
   "title": "command-palette",
   "description": "Search the editor command palette.",
   "recordedOn": "2026-12-02",
-  "sourceRevision": "7153bfeff44dd2105f4ae1a2a7e54407bd3e2e70",
+  "sourceRevision": "7ad4263f4e7e76cf7e97d25216559e7e6595815a",
   "themeSourceRevision": "21e6e204b7f2199f90e8a7e98c4c6f21e8391c47",
   "mode": "normal",
   "fontSettings": "default",
@@ -29,12 +29,12 @@
       "workingTreeHash": "6076444f429fda1ac7d32601c111cf364562195f7f20f7019f417c778e6b572e"
     },
     "package": {
-      "revision": "7153bfeff44dd2105f4ae1a2a7e54407bd3e2e70",
+      "revision": "7ad4263f4e7e76cf7e97d25216559e7e6595815a",
       "dirty": false,
       "workingTreeHash": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
     },
     "command-palette": {
-      "revision": "7153bfeff44dd2105f4ae1a2a7e54407bd3e2e70",
+      "revision": "7ad4263f4e7e76cf7e97d25216559e7e6595815a",
       "dirty": false,
       "workingTreeHash": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
     },
@@ -56,14 +56,14 @@
       "label": "Search the editor command palette.",
       "width": 1100,
       "height": 720,
-      "sha256": "22e4698a1781d97002898df030808f3da378df48f66568f11d814ab060507802"
+      "sha256": "664b65844b0dc6bd8fcef8f973185db7d5859cc36f712d473b3d129495f0138e"
     },
     {
       "file": "demo-keep-open.png",
       "label": "Run repeated commands while the accented palette stays open.",
       "width": 1100,
       "height": 720,
-      "sha256": "e22e8c259f296a47d386942d526a0014ba31bc36435da56d4ca2a9607d786f97"
+      "sha256": "c1ddc1e1a551b29c37754fbf9aa70b86eb186a754fb338593b073a7a649dac57"
     }
   ]
 }
