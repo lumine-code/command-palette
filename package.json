@@ -18,6 +18,7 @@
   "license": "MIT",
   "main": "./lib/main",
   "files": [
+    "docs",
     "keymaps",
     "lib",
     "menus",
@@ -43,6 +44,11 @@
     }
   },
   "providedServices": {
+    "command-palette.open": {
+      "versions": {
+        "1.0.0": "provideCommandPaletteOpen"
+      }
+    },
     "background-tips.provider": {
       "versions": {
         "1.0.0": "provideBackgroundTips"

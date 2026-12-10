@@ -56,6 +56,11 @@ The palette is rendered inside a modal panel with the `command-palette` class. A
 }
 ```
 
+## Services
+
+- [`command-palette.open`](docs/command-palette.open.md): provided to packages that open the palette in a specific editor window.
+- `background-tips.provider`: provided to background-tips to teach command search.
+
 ## Contributing
 
 Got ideas to make this package better, found a bug, or want to help add new features? Just drop your thoughts on GitHub. Any feedback is welcome!

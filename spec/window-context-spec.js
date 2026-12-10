@@ -1,3 +1,5 @@
+const { Disposable } = require("lumine");
+
 describe("window-local command palettes", () => {
   let module, registrations;
   beforeEach(async () => {
@@ -11,6 +13,39 @@ describe("window-local command palettes", () => {
     await lumine.packages.deactivatePackage("command-palette");
     await lumine.workspace.discardEditorWindows();
   });
+  it("opens from the service in the origin window and keeps its focused command target", async () => {
+    let service;
+    registrations.push(
+      lumine.packages.serviceHub.consume("command-palette.open", "^1.0.0", (provider) => {
+        service = provider;
+        return new Disposable(() => (service = null));
+      }),
+    );
+    const workspace = lumine.workspace;
+    const extra = await workspace.openEditorWindow({ show: false });
+    const editor = workspace.buildTextEditor();
+    extra.getEditorContainer().getActivePane().activateItem(editor, { activatePane: true });
+    editor.getElement().focus();
+    const focused = extra.getDocument().activeElement;
+    expect(editor.getElement().contains(focused)).toBe(true);
+
+    await service.open(extra.getElement());
+    const palette = module.listsByWindow.get(extra).list;
+    expect(module.listsByWindow.has(workspace.getMainWindow())).toBe(false);
+    expect(palette.selectListHost.isVisible()).toBe(true);
+    expect(palette.activeElement).toBe(focused);
+
+    await service.open(extra.getElement());
+    expect(palette.selectListHost.isVisible()).toBe(true);
+    expect(palette.activeElement).toBe(focused);
+
+    const retired = service;
+    await lumine.packages.deactivatePackage("command-palette");
+    expect(service).toBeNull();
+    await retired.open(extra.getElement());
+    expect(module.listsByWindow.size).toBe(0);
+  });
+
   it("keeps different commands recorded concurrently by two palettes", async () => {
     const names = ["command-palette-spec:first", "command-palette-spec:second"];
     for (const name of names)
