@@ -71,26 +71,38 @@ describe("command-palette", () => {
       }
     });
 
-    it("loads every command presentation in one registry batch", () => {
-      const visible = { name: "command-palette-spec:visible" };
-      const hidden = { name: "command-palette-spec:hidden", hiddenInCommandPalette: true };
-      const batch = spyOn(lumine.commands, "getCommandPresentations").and.returnValue([
-        visible,
-        hidden,
-      ]);
+    it("evaluates only the selected catalogue in one registry batch per load", () => {
+      const visible = jasmine.createSpy("visible availability").and.returnValue(true);
+      const hidden = jasmine.createSpy("hidden availability").and.returnValue(false);
+      const checked = jasmine.createSpy("hidden choice").and.returnValue("mixed");
+      const name = "command-palette-spec:scoped";
+      commandDisposables.push(
+        lumine.commands.add(workspaceElement, {
+          "command-palette-spec:visible": { isAvailable: visible, didDispatch() {} },
+          [name]: { hiddenInCommandPalette: true, isAvailable: hidden, checked, didDispatch() {} },
+        }),
+      );
+      const batch = spyOn(lumine.commands, "getCommandPresentations").and.callThrough();
       spyOn(lumine.commands, "findCommands").and.throwError("used the unbatched command lookup");
       spyOn(lumine.commands, "getCommandPresentation").and.throwError(
         "used the single-command presentation lookup",
       );
       palette.activeElement = workspaceElement;
-      palette.showHiddenCommands = false;
 
-      expect(palette.loadCommands()).toEqual([visible]);
-      expect(batch.calls.count()).toBe(1);
-      expect(batch).toHaveBeenCalledWith({
-        target: workspaceElement,
-        bindingTarget: workspaceElement,
-      });
+      expect(palette.loadCommands().some((command) => command.name === name)).toBe(false);
+      expect(batch).toHaveBeenCalledTimes(1);
+      expect(visible).toHaveBeenCalledTimes(1);
+      expect(hidden).not.toHaveBeenCalled();
+      expect(checked).not.toHaveBeenCalled();
+
+      palette.showHiddenCommands = true;
+      const item = palette.loadCommands().find((command) => command.name === name);
+      expect(item).toEqual(jasmine.objectContaining({ enabled: false, checked: "mixed" }));
+      expect(batch).toHaveBeenCalledTimes(2);
+      expect(visible).toHaveBeenCalledTimes(1);
+      expect(hidden).toHaveBeenCalledTimes(1);
+      expect(hidden.calls.first().args[0].target).toBe(workspaceElement);
+      expect(checked).toHaveBeenCalledTimes(1);
     });
 
     it("hides the palette when it is already visible", async () => {
