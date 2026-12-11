@@ -144,11 +144,14 @@ describe("command palette availability", () => {
   });
 
   it("greys saved-target rows after their opener is detached", async () => {
+    const load = spyOn(palette, "loadCommands").and.callThrough();
     registrations.push(
       lumine.commands.add("button", name, { isAvailable: () => enabled, didDispatch: handler }),
     );
     enabled = true;
     await palette.selectList.reload();
+    expect(load).toHaveBeenCalledTimes(1);
+    expect(palette.selectList.isLoading()).toBeFalse();
     expect(command().enabled).toBe(true);
     target.remove();
     lumine.commands.invalidateAvailability();
@@ -157,6 +160,24 @@ describe("command palette availability", () => {
     expect(command().enabled).toBe(false);
     expect(row().getAttribute("aria-disabled")).toBe("true");
     expect(palette.isCommandEnabled(command())).toBe(false);
+  });
+
+  it("keeps an invalidation raised while loading a fresh command snapshot", async () => {
+    const load = palette.loadCommands.bind(palette);
+    spyOn(palette, "loadCommands").and.callFake(() => {
+      const commands = load();
+      if (!enabled) {
+        enabled = true;
+        lumine.commands.invalidateAvailability({ target });
+      }
+      return commands;
+    });
+
+    lumine.commands.invalidateAvailability({ target });
+    await palette.selectList.reload();
+    await waitForFrames(() => !palette.selectList.isLoading());
+    expect(command().enabled).toBeTrue();
+    expect(palette.loadCommands).toHaveBeenCalledTimes(2);
   });
 
   it("does not close or record the command when availability changes at Run dispatch", async () => {
